@@ -4,10 +4,13 @@ const express = require("express");
 const mongoose = require("mongoose");
 const bodyParser = require("body-parser");
 const cors = require("cors");
+const authRoutes = require('./routes/auth');
+const authMiddleware = require('./middleware/authMiddleware');
 
 const {HoldingsModel} = require("./model/HoldingsModel");
 const {PositionsModel} = require("./model/PositionsModel");
-const {OrdersModel} = require("../BackEnd/model/OrdersModel")
+const {OrdersModel} = require("../BackEnd/model/OrdersModel");
+
 
 
 
@@ -18,6 +21,7 @@ const app = express();
 
 app.use(cors());
 app.use(bodyParser.json());
+app.use('/auth', authRoutes);
 
 // app.get("/addHoldings" , async(req , res)=>{
 
@@ -189,17 +193,19 @@ app.use(bodyParser.json());
 
 // });
 
-app.get("/allHoldings" , async(req , res)=>{
+app.get("/allHoldings" , authMiddleware, async(req , res)=>{
         let allHoldings = await HoldingsModel.find({});
+        console.log(allHoldings);
         res.json(allHoldings);
+       
 });
 
-app.get("/allPositions" , async(req , res)=>{
+app.get("/allPositions" , authMiddleware, async(req , res)=>{
         let allPositions = await PositionsModel.find({});
         res.json(allPositions);
 });
 
-app.post("/newOrder" , async(req,res)=>{
+app.post("/newOrder" , authMiddleware, async(req,res)=>{
      
      let newOrder = new OrdersModel({
         name: req.body.name,
